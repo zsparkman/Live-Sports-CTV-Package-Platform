@@ -120,7 +120,10 @@ def main():
             return 3
         return 4
 
-    TIER_BASE = {1: 800, 2: 320, 3: 95, 4: 18}
+    # Caps expressed in raw impressions (not thousands). Top-10 markets cap
+    # ~400K live imps for premier sports; smallest markets ~9K. These are
+    # synthetic but sized to the volumes a real CTV planner would expect.
+    TIER_BASE = {1: 400_000, 2: 160_000, 3: 47_500, 4: 9_000}
 
     max_live_imps = {}
     for dma in dmas:
