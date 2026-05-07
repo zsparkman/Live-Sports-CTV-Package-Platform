@@ -218,8 +218,18 @@ td {
   background: var(--bg-raised) !important;
   color: var(--text-dim) !important;
   border: 1px solid var(--glow-line) !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
   letter-spacing: 0.5px;
+  /* Generic badge sizing — the original CSS only sized .section-header .badge,
+     so badges used in body content (e.g. the Loaded indicator) ballooned to
+     inherited font-size with no padding. Lock all badges to a pill shape. */
+  font-size: 11px !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  text-transform: uppercase;
+  display: inline-flex !important;
+  align-items: center;
+  line-height: 1.4;
 }
 .badge-ok {
   background: var(--green-bg) !important;
@@ -301,6 +311,18 @@ hr { border-color: var(--glow-line) !important; }
   padding: 1px 6px;
 }
 .release-date { color: var(--text-muted); }
+
+/* ── Loaded-template bar ── */
+.loaded-bar {
+  background: var(--bg-raised) !important;
+  border: 1px solid var(--glow-line) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 10px 14px !important;
+}
+.loaded-bar #loaded-name {
+  color: var(--text) !important;
+  font-size: 13px !important;
+}
 
 /* ── DMA list & chips ── */
 .dma-list-box {
