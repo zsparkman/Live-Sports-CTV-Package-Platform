@@ -50,10 +50,30 @@ DATES = {
     "International Soccer - 2026":                 {"live_range": "06/11/2026 - 07/19/2026", "support_range": "06/11/2026 - 07/19/2026"},
 }
 
-# Live CPMs by rate class — single rate per tier (the original used flat rates)
-LIVE_CPM = {
-    "Addressable": {"Standard": 38, "Political": 49, "Hold Co. + Horizon": 35, "Canvas": 35},
-}
+# Live CPMs are sourced from Assets/Live CPM.xlsx so the user can edit rates
+# in the spreadsheet and have the rebuild pick them up. Schema:
+#   sheet "Live CPM": columns Package | Rate Class | LiveCPM
+# Loaded structure: { package_name: { rate_class: cpm, ... } }
+LIVE_CPM_XLSX = "../Assets/Live CPM.xlsx"
+
+
+def load_live_cpm_from_xlsx(path):
+    from openpyxl import load_workbook
+    wb = load_workbook(path, data_only=True)
+    ws = wb.active
+    rows = list(ws.iter_rows(values_only=True))
+    if not rows:
+        raise RuntimeError(f"{path} is empty")
+    # Drop header row
+    out = {}
+    for r in rows[1:]:
+        if not r or r[0] is None or r[1] is None:
+            continue
+        pkg = str(r[0]).strip()
+        rc = str(r[1]).strip()
+        cpm = float(r[2]) if r[2] is not None else 0.0
+        out.setdefault(pkg, {})[rc] = cpm
+    return out
 
 # Sport impression-cap multipliers
 SPORT_TIER = {
@@ -72,6 +92,13 @@ SPORT_TIER = {
 
 def main():
     random.seed(20260507)
+
+    # Live CPMs from spreadsheet (authoritative source — edit the XLSX to change rates)
+    import os
+    xlsx_path = os.path.join(os.path.dirname(__file__), LIVE_CPM_XLSX)
+    live_cpm = load_live_cpm_from_xlsx(xlsx_path)
+    print(f"Loaded live_cpm: {len(live_cpm)} packages, "
+          f"rate classes: {sorted({rc for v in live_cpm.values() for rc in v})}")
 
     # Read DMAs from original file (preserve real DMA names, sanitize impressions)
     src = sys.argv[1]
@@ -145,7 +172,7 @@ def main():
     data = {
         "hpos": SPORTS,
         "dmas": dmas,
-        "live_cpm": LIVE_CPM,
+        "live_cpm": live_cpm,
         "max_live_imps": max_live_imps,
         "dates": DATES,
     }

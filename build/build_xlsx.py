@@ -28,18 +28,9 @@ def main():
             ws.append([d])
     wb.save(f"{out_dir}/DMAs.xlsx")
 
-    # Live CPM.xlsx — rate-class × audience matrix
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "Live CPM"
-    audiences = list(next(iter(data["live_cpm"].values())).keys())
-    ws.append(["Audience"] + list(data["live_cpm"].keys()))
-    for aud in audiences:
-        row = [aud]
-        for rc in data["live_cpm"]:
-            row.append(data["live_cpm"][rc].get(aud, ""))
-        ws.append(row)
-    wb.save(f"{out_dir}/Live CPM.xlsx")
+    # NOTE: Live CPM.xlsx is the authoritative source for rates — do NOT
+    # regenerate it here. build_data.py reads it as input. Editing the
+    # spreadsheet and re-running the build flows the new rates through.
 
     # Max Live Imps.xlsx — DMA rows × Package columns
     wb = Workbook()
@@ -65,7 +56,7 @@ def main():
         ws.append([pkg, dr["live_range"], dr["support_range"]])
     wb.save(f"{out_dir}/Dates.xlsx")
 
-    print("Wrote Packages.xlsx, DMAs.xlsx, Live CPM.xlsx, Max Live Imps.xlsx, Dates.xlsx")
+    print("Wrote Packages.xlsx, DMAs.xlsx, Max Live Imps.xlsx, Dates.xlsx (Live CPM.xlsx left untouched — it is the source of truth)")
 
 
 if __name__ == "__main__":
