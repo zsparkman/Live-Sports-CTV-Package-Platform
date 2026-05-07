@@ -64,17 +64,13 @@ def load_live_cpm_from_xlsx(path):
     rows = list(ws.iter_rows(values_only=True))
     if not rows:
         raise RuntimeError(f"{path} is empty")
-    # Aliases: the JS app uses short internal keys for support packages
-    # (cpmKey: 'Custom Nets'). The XLSX may use the user-facing label
-    # ('Custom Networks'). Normalize on read so either spelling works.
-    aliases = {
-        "Custom Networks": "Custom Nets",
-    }
+    # The JS app uses cpmKey == 'Custom Networks' for the support package,
+    # so the XLSX label flows through verbatim — no aliasing needed.
     out = {}
     for r in rows[1:]:
         if not r or r[0] is None or r[1] is None:
             continue
-        pkg = aliases.get(str(r[0]).strip(), str(r[0]).strip())
+        pkg = str(r[0]).strip()
         rc = str(r[1]).strip()
         cpm = float(r[2]) if r[2] is not None else 0.0
         out.setdefault(pkg, {})[rc] = cpm
